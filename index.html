@@ -6,7 +6,7 @@
 .c{background:#fff;border-radius:22px;padding:26px;max-width:360px;box-shadow:0 8px 28px rgba(120,80,20,.12)}a{color:#b5680e;font-weight:700}p{color:#8a7660;line-height:1.7}</style></head>
 <body><div class="c"><h2>✦ 我的剪片機</h2><p id="m">正在連到你的電腦…</p></div>
 <script>
-const TUNNEL = "https://implies-anne-ascii-costa.trycloudflare.com";
+const TUNNEL = "https://hiking-control-foot-warcraft.trycloudflare.com";
 if (location.hash.startsWith('#save=')) { localStorage.me_token = location.hash.slice(6); history.replaceState(null, '', location.pathname); }
 const t = localStorage.me_token;
 const off = () => { document.getElementById('m').innerHTML = '連不到電腦。<br>請確認：電腦開著、剪片機開著、首頁的「打開手機連線」有打開。<br><br><a href="">再試一次</a>'; };
@@ -17,9 +17,14 @@ if (t && !localStorage.me_added) {
 }
 else {
   // 每次都去拿最新的連線網址（不用手機裡存的舊頁面）
-  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 10000);
-  fetch('link.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ url: TUNNEL }))
-    .then(j => { const u = j.url || ''; if (!u) throw 0; return fetch(u + '/api/ping', { signal: ctl.signal }).then(r => { if (!r.ok) throw 0; location.replace(t ? u + '/auth#' + t : u + '/'); }); })
-    .catch(off);
+  // 連不到先多試幾次（電腦剛換新連線時要等十幾秒），最多等約 1 分半
+  let n = 0;
+  const tryOnce = () => {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 10000);
+    fetch('link.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ url: TUNNEL }))
+      .then(j => { const u = j.url || ''; if (!u) throw 0; return fetch(u + '/api/ping', { signal: ctl.signal, cache: 'no-store' }).then(r => { if (!r.ok) throw 0; location.replace(t ? u + '/auth#' + t : u + '/'); }); })
+      .catch(() => { if (++n >= 8) return off(); document.getElementById('m').innerHTML = '正在連到你的電腦…<br><small>電腦可能剛換新的連線，再等一下下（' + n + '）</small>'; setTimeout(tryOnce, 8000); });
+  };
+  tryOnce();
 }
 </script></body></html>
