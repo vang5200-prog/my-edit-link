@@ -6,12 +6,14 @@
 .c{background:#fff;border-radius:22px;padding:26px;max-width:360px;box-shadow:0 8px 28px rgba(120,80,20,.12)}a{color:#b5680e;font-weight:700}p{color:#8a7660;line-height:1.7}</style></head>
 <body><div class="c"><h2>✦ 我的剪片機</h2><p id="m">正在連到你的電腦…</p></div>
 <script>
-const TUNNEL = "https://libraries-deny-debian-bearing.trycloudflare.com";
+const TUNNEL = "https://soa-survey-jonathan-households.trycloudflare.com";
 if (location.hash.startsWith('#save=')) { localStorage.me_token = location.hash.slice(6); history.replaceState(null, '', location.pathname); }
+const carry = location.hash.startsWith('#carry=') ? location.hash.slice(7) : ''; // 舊網址沒存到的修改，帶到新網址（2026-12-09）
+if (carry) document.getElementById('m').innerHTML = '正在連到你的電腦…<br><small>你剛剛沒存到的修改會一起帶過去</small>';
 const t = localStorage.me_token;
 const off = () => { document.getElementById('m').innerHTML = '連不到電腦。<br>請確認：電腦開著、剪片機開著、首頁的「打開手機連線」有打開。<br><br><a href="">再試一次</a>'; };
 // 第一次登入後先停在這頁，讓你把「這個固定網址」加到主畫面（不是會變的連線網址）
-if (t && !localStorage.me_added) {
+if (t && !localStorage.me_added && !carry) {
   document.getElementById('m').innerHTML = '<b style="color:#3b2a1a;font-size:18px">密碼記住了 ✓</b><br><br>現在把這頁加到主畫面：<br>iPhone：按下面的<b>分享</b>（方框加向上箭頭）→ <b>加入主畫面</b> → 右上角<b>加入</b><br>Android：右上角 <b>⋮</b> → <b>加到主畫面</b><br><br>加好之後，按下面的按鈕進去。<br><br><a href="" id="go" style="display:inline-block;padding:12px 26px;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f3ae2a);color:#4a2400;text-decoration:none">加好了，進去</a>';
   document.getElementById('go').onclick = e => { e.preventDefault(); localStorage.me_added = 1; location.reload(); };
 }
@@ -22,7 +24,7 @@ else {
   const tryOnce = () => {
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 10000);
     fetch('link.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => ({ url: TUNNEL }))
-      .then(j => { const u = j.url || ''; if (!u) throw 0; return fetch(u + '/api/ping', { signal: ctl.signal, cache: 'no-store' }).then(r => { if (!r.ok) throw 0; location.replace(t ? u + '/auth#' + t : u + '/'); }); })
+      .then(j => { const u = j.url || ''; if (!u) throw 0; return fetch(u + '/api/ping', { signal: ctl.signal, cache: 'no-store' }).then(r => { if (!r.ok) throw 0; location.replace(t ? u + '/auth#' + t + (carry ? '&carry=' + carry : '') : u + '/' + (carry ? '#carry=' + carry : '')); }); })
       .catch(() => { if (++n >= 8) return off(); document.getElementById('m').innerHTML = '正在連到你的電腦…<br><small>電腦可能剛換新的連線，再等一下下（' + n + '）</small>'; setTimeout(tryOnce, 8000); });
   };
   tryOnce();
